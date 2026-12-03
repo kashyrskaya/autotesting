@@ -4,6 +4,8 @@ import com.autotesting.config.AppRoute;
 
 import java.util.List;
 import java.util.Random;
+
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -30,7 +32,7 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
     @FindBy(css = "a[href='/admin']")
     private WebElement adminButton;
 
-    @FindBy(css = "a[href='/#contact']")
+    @FindBy(xpath = "//nav//a[contains(@href, 'contact') or contains(text(), 'Contact')]")
     private WebElement contactNavLink;
 
     // Contact form
@@ -52,7 +54,7 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
     @FindBy(id = "description")
     private WebElement contactMessageInput;
 
-    @FindBy(xpath = "//section[@id='contact']//button[contains(text(), 'Submit')]")
+    @FindBy(id = "submitContact")
     private WebElement contactSubmitButton;
 
     @FindBy(css = ".alert.alert-danger p")
@@ -65,7 +67,7 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
 
     @Step("Click the Admin button")
     public LoginPageFactory clickAdminButton() {
-        adminButton.click();
+        click(adminButton);
         return new LoginPageFactory(driver);
     }
 
@@ -73,12 +75,31 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
         return waitForUrl(getUrl()) && isDisplayed(heroBookNowButton);
     }
 
-    public boolean isHeroBookNowButtonDisplayed() {
-        return isDisplayed(heroBookNowButton);
+    @Step("Click Navbar Brand Logo")
+    public MainPageFactory clickNavbarBrand() {
+        click(navbarBrandLogo);
+        return this;
+    }
+
+    @Step("Click Contact Nav Link")
+    public MainPageFactory clickContactNavLink() {
+        click(contactNavLink);
+        return this;
+    }
+
+    @Step("Click Contact Submit Button")
+    public MainPageFactory clickContactSubmitButton() {
+        click(contactSubmitButton);
+        return this;
+    }
+
+    public String getCurrentUrl() {
+        waitForUrlContains("automationintesting.online");
+        return driver.getCurrentUrl();
     }
 
     public MainPageFactory clickHeroBookNowButton() {
-        heroBookNowButton.click();
+        click(heroBookNowButton);
         return this;
     }
 
@@ -86,7 +107,36 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
         return isDisplayed(ourRoomsHeader);
     }
 
-    @Step ("Click a random 'Book Now' button for available rooms")
+    public boolean isContactSectionDisplayed() {
+        return isDisplayed(contactSection);
+    }
+
+    public boolean isHeroBookNowButtonDisplayed() {
+        return isDisplayed(heroBookNowButton);
+    }
+
+    public WebElement getOurRoomsHeader() {
+        return ourRoomsHeader;
+    }
+
+    public List<WebElement> getValidationErrors() {
+        try {
+            wait.until(driver -> !contactValidationMessages.isEmpty());
+        } catch (TimeoutException e) {
+            // In case no validation messages appeared within timeout
+        }
+        return contactValidationMessages;
+    }
+
+    public String getLastValidationMessageText() {
+        List<WebElement> errors = getValidationErrors();
+        if (errors.isEmpty()) {
+            return null;
+        }
+        return errors.get(errors.size() - 1).getText().trim();
+    }
+
+    @Step("Click a random 'Book Now' button for available rooms")
     public ReservationPageFactory clickRandomRoomBookNowButton() {
         wait.until(ExpectedConditions.visibilityOfAllElements(roomBookNowButtons));
         if (roomBookNowButtons.isEmpty()) {
@@ -97,5 +147,31 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
 
         click(selectedButton);
         return new ReservationPageFactory(driver);
+    }
+
+    @Step("Fill in the contact form with name: {name}, email: {email}, phone: {phone}, subject: {subject}, message: {message}")
+    public MainPageFactory fillContactForm(String name, String email, String phone, String subject, String message) {
+        scrollIntoView(contactNameInput);
+        if (name != null) {
+            contactNameInput.clear();
+            contactNameInput.sendKeys(name);
+        }
+        if (email != null) {
+            contactEmailInput.clear();
+            contactEmailInput.sendKeys(email);
+        }
+        if (phone != null) {
+            contactPhoneInput.clear();
+            contactPhoneInput.sendKeys(phone);
+        }
+        if (subject != null) {
+            contactSubjectInput.clear();
+            contactSubjectInput.sendKeys(subject);
+        }
+        if (message != null) {
+            contactMessageInput.clear();
+            contactMessageInput.sendKeys(message);
+        }
+        return this;
     }
 }

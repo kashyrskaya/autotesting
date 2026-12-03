@@ -1,13 +1,13 @@
 package com.autotesting.factory;
 
+import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.NoSuchElementException;
 
 import java.time.Duration;
 
@@ -90,10 +90,10 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
     }
 
     /**
-     * Smoothly scrolls an element into the center of the viewport.
+     * Instantly scrolls an element into the center of the viewport.
      */
     public void scrollIntoView(WebElement element) {
-        js.executeScript("arguments[0].scrollIntoView({block: 'center'});", element);
+        js.executeScript("arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});", element);
     }
 
     /**
@@ -108,10 +108,22 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
     }
 
     /**
-     * Scrolls to an element, waits until it is clickable, and clicks it.
+     * Scrolls to an element, waits until clickable, and clicks it.
+     * Falls back to JavaScript click if intercepted by fixed headers or animations.
      */
     public void click(WebElement element) {
         scrollIntoView(element);
-        wait.until(ExpectedConditions.elementToBeClickable(element)).click();
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(element)).click();
+        } catch (ElementClickInterceptedException | TimeoutException e) {
+            clickViaJs(element);
+        }
+    }
+
+    /**
+     * Direct click via JavaScript execution.
+     */
+    public void clickViaJs(WebElement element) {
+        js.executeScript("arguments[0].click();", element);
     }
 }
