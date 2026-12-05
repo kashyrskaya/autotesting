@@ -35,7 +35,7 @@ public class BugReportTest extends BaseTest {
         assertThat(adminRoomsPage.isRoomsButtonDisplayed()).isTrue();
 
         MainPageFactory mainPage = adminRoomsPage.clickLogout();
-        assertThat(mainPage.getCurrentUrl()).isEqualTo(MainPageFactory.URL);
+        assertThat(mainPage.getCurrentUrl()).isEqualTo(mainPage.getUrl());
 
         driver.navigate().back();
 

@@ -3,8 +3,6 @@ package com.autotesting;
 import com.autotesting.factory.LoginPageFactory;
 import com.autotesting.factory.MainPageFactory;
 
-import io.qameta.allure.Description;
-
 import com.autotesting.factory.AdminRoomsPageFactory;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -33,7 +31,7 @@ public class LoginSmokeTest extends BaseTest {
 
         assertThat(loginPage.isLoginFormReady()).isTrue();
     }
-    
+
     @Test
     @DisplayName("Smoke Test - TC-02: Successful login with valid credentials")
     void testSuccessfulLogin() {

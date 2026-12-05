@@ -37,14 +37,6 @@ public class LoginPageFactory extends BaseFactoryPage<LoginPageFactory> {
         PageFactory.initElements(driver, this);
     }
 
-    @Step("Navigate to the login page")
-    public LoginPageFactory navigateTo() {
-        if (!driver.getCurrentUrl().equals(URL)) {
-            driver.get(URL);
-        }
-        return this;
-    }
-
     @Step("Enter username: {username}")
     public LoginPageFactory enterUsername(String username) {
         usernameField.clear();
@@ -76,8 +68,6 @@ public class LoginPageFactory extends BaseFactoryPage<LoginPageFactory> {
         return isDisplayed(loginButton) && isEnabled(loginButton) &&
                 isDisplayed(usernameField) && isEnabled(usernameField) &&
                 isDisplayed(passwordField) && isEnabled(passwordField);
-                isDisplayed(usernameField) && isEnabled(usernameField) &&
-                isDisplayed(passwordField) && isEnabled(passwordField);
     }
 
     public boolean isLogoutButtonDisplayed() {
@@ -89,6 +79,12 @@ public class LoginPageFactory extends BaseFactoryPage<LoginPageFactory> {
         if (isDisplayed(logoutButton)) {
             logoutButton.click();
         }
+        return new MainPageFactory(driver);
+    }
+
+    @Step ("Click the Front Page link")
+    public MainPageFactory clickFrontPageLink() {
+        frontPageLink.click();
         return new MainPageFactory(driver);
     }
 }
