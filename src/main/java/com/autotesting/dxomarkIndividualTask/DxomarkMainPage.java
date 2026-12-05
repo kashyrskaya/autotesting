@@ -6,7 +6,7 @@ import org.openqa.selenium.WebElement;
 
 import com.autotesting.design.BasePage;
 
-public class DxomarkMainPage extends BasePage {
+public class DxomarkMainPage extends BasePage<DxomarkMainPage> {
 
     public static final String URL = "https://www.dxomark.com/";
 
@@ -15,7 +15,7 @@ public class DxomarkMainPage extends BasePage {
     private final By bestOfLink = By.xpath("//a[contains(text(), 'Best of')]");
 
     public DxomarkMainPage(WebDriver driver) {
-        super(driver);
+        super(driver, URL);
     }
 
     public DxomarkMainPage open() {

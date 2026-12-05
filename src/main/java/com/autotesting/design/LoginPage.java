@@ -1,11 +1,10 @@
 package com.autotesting.design;
 
+import com.autotesting.config.AppRoute;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-public class LoginPage extends BasePage {
-
-    public static final String URL = "https://automationintesting.online/admin";
+public class LoginPage extends BasePage<LoginPage> {
 
     private final By usernameField = By.cssSelector("input[id='username']");
     private final By passwordField = By.cssSelector("input[id='password']");
@@ -15,14 +14,7 @@ public class LoginPage extends BasePage {
     private final By brandLink = By.xpath("//a[contains(text(), 'Restful Booker Platform Demo')]");
 
     public LoginPage(WebDriver driver) {
-        super(driver);
-    }
-
-    public LoginPage navigateTo() {
-       if (!driver.getCurrentUrl().equals(URL)) {
-            driver.get(URL);
-        }
-        return this;
+        super(driver, AppRoute.LOGIN.fullUrl());
     }
 
     public LoginPage enterUsername(String username) {
