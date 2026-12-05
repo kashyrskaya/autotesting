@@ -1,6 +1,5 @@
 package com.autotesting.bdd.steps;
 
-import com.autotesting.config.AppRoute;
 import com.autotesting.bdd.hooks.Hooks;
 import com.autotesting.factory.AdminRoomsPageFactory;
 import com.autotesting.factory.LoginPageFactory;
