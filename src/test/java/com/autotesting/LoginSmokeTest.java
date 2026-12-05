@@ -26,7 +26,6 @@ public class LoginSmokeTest extends BaseTest {
     }
 
     @Test
-    @Description("Verify that the login form elements are present on the login page")
     @DisplayName("Smoke Test - TC-01: Login form elements presence")
     void testLoginFormElementsPresent() {
         mainPage = new MainPageFactory(driver);
@@ -34,15 +33,22 @@ public class LoginSmokeTest extends BaseTest {
 
         assertThat(loginPage.isLoginFormReady()).isTrue();
     }
-
+    
     @Test
-    @Description("Verify that a user can successfully login with valid credentials")
     @DisplayName("Smoke Test - TC-02: Successful login with valid credentials")
     void testSuccessfulLogin() {
         loginPage.navigateTo();
         adminRoomsPage = loginPage.login("admin", "password");
 
         assertThat(adminRoomsPage.isRoomsButtonDisplayed()).isTrue();
-        assertThat(adminRoomsPage.getCurrentUrl()).isEqualTo(AdminRoomsPageFactory.URL);
+        assertThat(adminRoomsPage.getCurrentUrl()).isEqualTo(adminRoomsPage.getUrl());
+    }
+
+    @Test
+    @DisplayName("Smoke Test - TC-02: Navigation to the public front page from the Admin login screen")
+    void testNavigationToFrontPage() {
+        loginPage.navigateTo();
+        mainPage = loginPage.clickFrontPageLink();
+        assertThat(mainPage.isMainPageDisplayed()).isTrue();
     }
 }

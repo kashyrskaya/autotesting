@@ -1,5 +1,6 @@
 package com.autotesting.factory;
 
+import com.autotesting.config.AppRoute;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -8,9 +9,7 @@ import org.openqa.selenium.support.PageFactory;
 
 import io.qameta.allure.Step;
 
-public class LoginPageFactory extends BaseFactoryPage {
-
-    private static final String URL = "https://automationintesting.online/admin";
+public class LoginPageFactory extends BaseFactoryPage<LoginPageFactory> {
 
     @FindBy(css = "input[id='username']")
     private WebElement usernameField;
@@ -34,7 +33,7 @@ public class LoginPageFactory extends BaseFactoryPage {
     private WebElement logoutButton;
 
     public LoginPageFactory(WebDriver driver) {
-        super(driver);
+        super(driver, AppRoute.LOGIN.fullUrl());
         PageFactory.initElements(driver, this);
     }
 
@@ -75,6 +74,8 @@ public class LoginPageFactory extends BaseFactoryPage {
 
     public boolean isLoginFormReady() {
         return isDisplayed(loginButton) && isEnabled(loginButton) &&
+                isDisplayed(usernameField) && isEnabled(usernameField) &&
+                isDisplayed(passwordField) && isEnabled(passwordField);
                 isDisplayed(usernameField) && isEnabled(usernameField) &&
                 isDisplayed(passwordField) && isEnabled(passwordField);
     }
