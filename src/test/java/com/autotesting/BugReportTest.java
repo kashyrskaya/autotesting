@@ -1,6 +1,5 @@
 package com.autotesting;
 
-import com.autotesting.config.AppRoute;
 import com.autotesting.factory.LoginPageFactory;
 import com.autotesting.factory.AdminRoomsPageFactory;
 import com.autotesting.factory.MainPageFactory;
