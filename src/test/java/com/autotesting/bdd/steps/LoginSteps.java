@@ -1,17 +1,17 @@
 package com.autotesting.bdd.steps;
 
-    import com.autotesting.bdd.hooks.Hooks;
-    import com.autotesting.factory.AdminRoomsPageFactory;
-    import com.autotesting.factory.LoginPageFactory;
-    import com.autotesting.factory.MainPageFactory;
-    import io.cucumber.java.en.And;
-    import io.cucumber.java.en.Given;
-    import io.cucumber.java.en.Then;
-    import io.cucumber.java.en.When;
-    import org.openqa.selenium.WebDriver;
+import com.autotesting.config.AppRoute;
+import com.autotesting.bdd.hooks.Hooks;
+import com.autotesting.factory.AdminRoomsPageFactory;
+import com.autotesting.factory.LoginPageFactory;
+import com.autotesting.factory.MainPageFactory;
+import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import org.openqa.selenium.WebDriver;
 
-    import static org.assertj.core.api.Assertions.assertThat;
-
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class LoginSteps {
 
@@ -43,7 +43,7 @@ public class LoginSteps {
 
     @Then("the user should be redirected to the admin rooms dashboard")
     public void verifyRedirectToRoomsDashboard() {
-        assertThat(adminRoomsPage.getCurrentUrl()).isEqualTo(AdminRoomsPageFactory.URL);
+        assertThat(adminRoomsPage.getCurrentUrl()).isEqualTo(adminRoomsPage.getUrl());
     }
 
     @And("the rooms navigation button should be visible")
