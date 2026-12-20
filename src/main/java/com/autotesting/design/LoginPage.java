@@ -32,6 +32,21 @@ public class LoginPage extends BasePage<LoginPage> {
         return new AdminRoomsPage(driver);
     }
 
+    public MainPage clickFrontPageLink() {
+        click(frontpageLink);
+        return new MainPage(driver);
+    }
+
+    public MainPage clickLogoutButton() {
+        click(logoutButton);
+        return new MainPage(driver);
+    }
+
+    public MainPage clickBrandLink() {
+        click(brandLink);
+        return new MainPage(driver);
+    }
+
     public AdminRoomsPage login(String username, String password) {
         enterUsername(username);
         enterPassword(password);
