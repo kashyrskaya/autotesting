@@ -7,6 +7,8 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.FindBys;
 import org.openqa.selenium.support.PageFactory;
 
+import io.qameta.allure.Step;
+
 public class LoginPageFactory extends BaseFactoryPage<LoginPageFactory> {
 
     @FindBy(css = "input[id='username']")
@@ -27,28 +29,35 @@ public class LoginPageFactory extends BaseFactoryPage<LoginPageFactory> {
     @FindBy(xpath = "//a[contains(text(), 'Restful Booker Platform Demo')]")
     private WebElement brandLink;
 
+    @FindBy(xpath = "//button[contains(text(), 'Logout')]")
+    private WebElement logoutButton;
+
     public LoginPageFactory(WebDriver driver) {
         super(driver, AppRoute.LOGIN.fullUrl());
         PageFactory.initElements(driver, this);
     }
 
+    @Step("Enter username: {username}")
     public LoginPageFactory enterUsername(String username) {
         usernameField.clear();
         usernameField.sendKeys(username);
         return this;
     }
 
+    @Step("Enter password: {password}")
     public LoginPageFactory enterPassword(String password) {
         passwordField.clear();
         passwordField.sendKeys(password);
         return this;
     }
 
+    @Step("Click the Login button")
     public AdminRoomsPageFactory clickLogin() {
         loginButton.click();
         return new AdminRoomsPageFactory(driver);
     }
 
+    @Step("Perform login with username: {username} and password: {password}")
     public AdminRoomsPageFactory login(String username, String password) {
         enterUsername(username);
         enterPassword(password);
@@ -61,6 +70,19 @@ public class LoginPageFactory extends BaseFactoryPage<LoginPageFactory> {
                 isDisplayed(passwordField) && isEnabled(passwordField);
     }
 
+    public boolean isLogoutButtonDisplayed() {
+        return isDisplayed(logoutButton);
+    }
+
+    @Step("Click the Logout button")
+    public MainPageFactory clickLogout() {
+        if (isDisplayed(logoutButton)) {
+            logoutButton.click();
+        }
+        return new MainPageFactory(driver);
+    }
+
+    @Step ("Click the Front Page link")
     public MainPageFactory clickFrontPageLink() {
         frontPageLink.click();
         return new MainPageFactory(driver);
