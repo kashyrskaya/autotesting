@@ -59,6 +59,7 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
     }
 
     public String getCurrentUrl() {
+        waitForUrl(url);
         return driver.getCurrentUrl();
     }
 }
