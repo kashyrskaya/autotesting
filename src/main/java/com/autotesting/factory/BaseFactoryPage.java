@@ -1,12 +1,13 @@
 package com.autotesting.factory;
 
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.NoSuchElementException;
 
 import java.time.Duration;
 
@@ -14,11 +15,13 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
 
     protected final WebDriver driver;
     protected final WebDriverWait wait;
+    protected final JavascriptExecutor js;
     private final String url;
 
     public BaseFactoryPage(WebDriver driver, String url) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.js = (JavascriptExecutor) driver;
         this.url = url;
     }
 
@@ -61,5 +64,44 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
     public String getCurrentUrl() {
         waitForUrl(url);
         return driver.getCurrentUrl();
+    }
+
+    public boolean waitForUrlContains(String expectedUrlFragment) {
+        try {
+            return wait.until(ExpectedConditions.urlContains(expectedUrlFragment));
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    public void scrollIntoView(WebElement element) {
+        js.executeScript("arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});", element);
+    }
+
+    public void scrollToElement(WebElement element) {
+        wait.until(ExpectedConditions.visibilityOf(element));
+        scrollIntoView(element);
+    }
+
+    public void waitIgnoringStale(Runnable action) {
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .ignoring(StaleElementReferenceException.class)
+                .until(d -> {
+                    action.run();
+                    return true;
+                });
+    }
+
+    public boolean isElementInViewport(WebElement element) {
+        return (Boolean) js.executeScript(
+                "var rect = arguments[0].getBoundingClientRect();" +
+                        "return (rect.top >= 0 && rect.bottom <= (window.innerHeight || document.documentElement.clientHeight));",
+                element);
+    }
+
+    public void click(WebElement element) {
+        wait.until(ExpectedConditions.visibilityOf(element));
+        scrollIntoView(element);
+        wait.until(ExpectedConditions.elementToBeClickable(element)).click();
     }
 }
