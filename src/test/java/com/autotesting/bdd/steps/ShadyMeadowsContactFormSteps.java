@@ -76,7 +76,7 @@ public class ShadyMeadowsContactFormSteps {
     @Then("the validation error alert contains {string}")
     public void verifyValidationErrorContains(String expectedError) {
         logger.info("Step: Verifying validation error alert contains '{}'", expectedError);
-        List<String> actualErrors = mainPage.getValidationErrorMessages();
+        List<String> actualErrors = mainPage.getContactFormValidationErrorMessages();
         assertThat(actualErrors).isNotEmpty();
         assertThat(actualErrors)
                 .anySatisfy(error -> assertThat(error).contains(expectedError));

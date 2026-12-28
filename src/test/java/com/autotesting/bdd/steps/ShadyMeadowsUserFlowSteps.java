@@ -185,7 +185,8 @@ public class ShadyMeadowsUserFlowSteps {
     @Then("the page state returns to the main page with its expected elements visible")
     public void verifyMainPageDisplayed() {
         logger.info("Step: Verifying user remains on main page...");
-        assertThat(mainPage.getCurrentUrl()).contains("automationintesting.online");
+        assertThat(mainPage.waitForMainPageUrl()).isTrue();
+        assertThat(mainPage.getCurrentUrl()).isEqualTo(mainPage.getUrl());
         assertThat(mainPage.isHeroBookNowButtonDisplayed()).isTrue();
         assertThat(mainPage.isCheckAvailabilityButtonDisplayed()).isTrue();
         assertThat(mainPage.isOurRoomsHeaderDisplayed()).isTrue();
@@ -223,7 +224,7 @@ public class ShadyMeadowsUserFlowSteps {
                 .map(row -> row.get("Message").trim())
                 .collect(Collectors.toSet());
 
-        String lastMessage = mainPage.getLastValidationMessageText();
+        String lastMessage = mainPage.getLastContactFormValidationMessageText();
         assertThat(lastMessage).isNotNull().isNotBlank();
         assertThat(expectedMessages).contains(lastMessage);
     }
@@ -231,7 +232,7 @@ public class ShadyMeadowsUserFlowSteps {
     @And("{int} validation messages are displayed")
     public void verifyValidationMessagesCount(int expectedCount) {
         logger.info("Step: Checking number of validation messages...");
-        List<WebElement> errors = mainPage.getValidationErrors();
+        List<WebElement> errors = mainPage.getContactFormValidationErrors();
         assertThat(errors)
                 .as("Known issue: live contact form returns 8 validation messages while scenario expects %d", expectedCount)
                 .hasSize(expectedCount);

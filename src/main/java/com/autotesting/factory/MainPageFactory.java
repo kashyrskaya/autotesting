@@ -132,8 +132,11 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
     }
 
     public String getCurrentUrl() {
-        waitForUrlContains("automationintesting.online");
         return driver.getCurrentUrl();
+    }
+
+    public boolean waitForMainPageUrl() {
+        return waitForUrl(getUrl());
     }
 
     public MainPageFactory clickHeroBookNowButton() {
@@ -161,11 +164,10 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
         return ourRoomsHeader;
     }
 
-    public List<WebElement> getValidationErrors() {
+    public List<WebElement> getContactFormValidationErrors() {
         try {
             wait.until(driver -> !contactValidationMessages.isEmpty());
         } catch (TimeoutException e) {
-            // In case no validation messages appeared within timeout
         }
         return contactValidationMessages;
     }
@@ -183,18 +185,15 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
         return contactCardBody.getText().trim();
     }
 
-    public List<String> getValidationErrorMessages() {
-        return getValidationErrors().stream()
+    public List<String> getContactFormValidationErrorMessages() {
+        return getContactFormValidationErrors().stream()
                 .map(error -> error.getText().trim())
                 .toList();
     }
 
-    public String getLastValidationMessageText() {
-        List<WebElement> errors = getValidationErrors();
-        if (errors.isEmpty()) {
-            return null;
-        }
-        return errors.get(errors.size() - 1).getText().trim();
+    public String getLastContactFormValidationMessageText() {
+        List<String> messages = getContactFormValidationErrorMessages();
+        return messages.isEmpty() ? null : messages.get(messages.size() - 1);
     }
 
     @Step("Click a random 'Book Now' button for available rooms")
@@ -245,9 +244,6 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
         return roomCards;
     }
 
-    /**
-     * Captures the displayed room cards as immutable data snapshots, retrying if a re-render occurs.
-     */
     @Step("Read displayed room card details")
     public List<RoomCardDetails> getRoomCardsDetails() {
         AtomicReference<List<RoomCardDetails>> detailsRef = new AtomicReference<>(List.of());
