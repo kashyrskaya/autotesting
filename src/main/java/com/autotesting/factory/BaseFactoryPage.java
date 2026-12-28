@@ -1,6 +1,5 @@
 package com.autotesting.factory;
 
-import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -75,39 +74,15 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
         }
     }
 
-    public void scrollBy(int x, int y) {
-        js.executeScript("window.scrollBy(arguments[0], arguments[1]);", x, y);
-    }
-
-    /**
-     * Scrolls the window to the very top.
-     */
-    public void scrollToTop() {
-        js.executeScript("window.scrollTo(0, 0);");
-    }
-
-    public void scrollDown() {
-        scrollBy(0, 1000); // Standard generic scroll down
-    }
-
-    /**
-     * Instantly scrolls an element into the center of the viewport.
-     */
     public void scrollIntoView(WebElement element) {
         js.executeScript("arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});", element);
     }
 
-    /**
-     * Waits for an element to be visible and scrolls it into the viewport.
-     */
     public void scrollToElement(WebElement element) {
         wait.until(ExpectedConditions.visibilityOf(element));
         scrollIntoView(element);
     }
 
-    /**
-     * Executes an action/assertion, retrying automatically if a DOM re-render causes a StaleElementReferenceException.
-     */
     public void waitIgnoringStale(Runnable action) {
         new WebDriverWait(driver, Duration.ofSeconds(10))
                 .ignoring(StaleElementReferenceException.class)
@@ -117,10 +92,6 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
                 });
     }
 
-    /**
-     * Checks if a WebElement is currently within the visible browser viewport
-     * boundaries.
-     */
     public boolean isElementInViewport(WebElement element) {
         return (Boolean) js.executeScript(
                 "var rect = arguments[0].getBoundingClientRect();" +
@@ -128,23 +99,9 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
                 element);
     }
 
-    /**
-     * Scrolls to an element, waits until clickable, and clicks it.
-     * Falls back to JavaScript click if intercepted by fixed headers or animations.
-     */
     public void click(WebElement element) {
+        wait.until(ExpectedConditions.visibilityOf(element));
         scrollIntoView(element);
-        try {
-            wait.until(ExpectedConditions.elementToBeClickable(element)).click();
-        } catch (ElementClickInterceptedException | TimeoutException e) {
-            clickViaJs(element);
-        }
-    }
-
-    /**
-     * Direct click via JavaScript execution.
-     */
-    public void clickViaJs(WebElement element) {
-        js.executeScript("arguments[0].click();", element);
+        wait.until(ExpectedConditions.elementToBeClickable(element)).click();
     }
 }
