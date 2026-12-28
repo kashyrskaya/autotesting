@@ -1,9 +1,12 @@
 package com.autotesting.factory;
 
 import com.autotesting.config.AppRoute;
+import com.autotesting.factory.components.RoomCardComponent;
+import com.autotesting.model.RoomCardDetails;
 
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
@@ -22,8 +25,20 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
     @FindBy(xpath = "//h2[contains(text(), 'Our Rooms')]")
     private WebElement ourRoomsHeader;
 
+    @FindBy(xpath = "//button[contains(text(), 'Check Availability')]")
+    private WebElement checkAvailabilityButton;
+
+    @FindBy(css = ".room-card")
+    private List<WebElement> roomCards;
+
     @FindBy(css = "a[href*='/reservation/']")
     private List<WebElement> roomBookNowButtons;
+
+    @FindBy(xpath = "//h2[contains(text(), 'Our Location')]")
+    private WebElement ourLocationHeader;
+
+    @FindBy (css = "div.alert.alert-danger")
+    private WebElement contactValidationAlert;
 
     // Nav bar elements
     @FindBy(css = "a.navbar-brand")
@@ -54,8 +69,14 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
     @FindBy(id = "description")
     private WebElement contactMessageInput;
 
-    @FindBy(id = "submitContact")
+    @FindBy(xpath = "//section[@id='contact']//button[contains(text(), 'Submit')]")
     private WebElement contactSubmitButton;
+
+    @FindBy(css = "#contact .card-body")
+    private WebElement contactCardBody;
+
+    @FindBy(xpath = "//section[@id='contact']//h3[contains(text(), 'Thanks for getting in touch')]")
+    private WebElement contactConfirmationHeading;
 
     @FindBy(css = ".alert.alert-danger p")
     private List<WebElement> contactValidationMessages;
@@ -65,6 +86,23 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
         PageFactory.initElements(driver, this);
     }
 
+    @Step("Navigate to URL: {url}")
+    public MainPageFactory navigateTo(String url) {
+        driver.get(url);
+        return this;
+    }
+
+    @Step("Scroll to the Contact section")
+    public MainPageFactory scrollToContactSection() {
+        scrollToElement(contactSection);
+        return this;
+    }
+
+    @Step("Click the 'Check Availability' button")
+    public MainPageFactory clickCheckAvailabilityButton() {
+        click(checkAvailabilityButton);
+        return this;
+    }
     @Step("Click the Admin button")
     public LoginPageFactory clickAdminButton() {
         click(adminButton);
@@ -103,6 +141,10 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
         return this;
     }
 
+    public boolean isCheckAvailabilityButtonDisplayed() {
+        return isDisplayed(checkAvailabilityButton);
+    }
+
     public boolean isOurRoomsHeaderDisplayed() {
         return isDisplayed(ourRoomsHeader);
     }
@@ -126,6 +168,25 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
             // In case no validation messages appeared within timeout
         }
         return contactValidationMessages;
+    }
+
+    public boolean isContactConfirmationDisplayed() {
+        return isDisplayed(contactConfirmationHeading);
+    }
+
+    public String getContactConfirmationHeadingText() {
+        return wait.until(ExpectedConditions.visibilityOf(contactConfirmationHeading)).getText().trim();
+    }
+
+    public String getContactConfirmationBodyText() {
+        wait.until(ExpectedConditions.visibilityOf(contactConfirmationHeading));
+        return contactCardBody.getText().trim();
+    }
+
+    public List<String> getValidationErrorMessages() {
+        return getValidationErrors().stream()
+                .map(error -> error.getText().trim())
+                .toList();
     }
 
     public String getLastValidationMessageText() {
@@ -173,5 +234,36 @@ public class MainPageFactory extends BaseFactoryPage<MainPageFactory> {
             contactMessageInput.sendKeys(message);
         }
         return this;
+    }
+
+    public List<WebElement> getRoomBookNowButtons() {
+        return roomBookNowButtons;
+    }
+
+    public List<WebElement> getRoomCards() {
+        wait.until(ExpectedConditions.visibilityOfAllElements(roomCards));
+        return roomCards;
+    }
+
+    /**
+     * Captures the displayed room cards as immutable data snapshots, retrying if a re-render occurs.
+     */
+    @Step("Read displayed room card details")
+    public List<RoomCardDetails> getRoomCardsDetails() {
+        AtomicReference<List<RoomCardDetails>> detailsRef = new AtomicReference<>(List.of());
+        waitIgnoringStale(() -> detailsRef.set(
+                getRoomCards().stream()
+                        .map(card -> new RoomCardComponent(card).toDetails())
+                        .toList()
+        ));
+        return detailsRef.get();
+    }
+
+    public WebElement getOurLocationHeader() {
+        return ourLocationHeader;
+    }
+
+    public WebElement getContactValidationAlert() {
+        return contactValidationAlert;
     }
 }

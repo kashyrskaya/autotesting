@@ -3,6 +3,7 @@ package com.autotesting.factory;
 import org.openqa.selenium.ElementClickInterceptedException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -94,6 +95,26 @@ public abstract class BaseFactoryPage<T extends BaseFactoryPage<T>> {
      */
     public void scrollIntoView(WebElement element) {
         js.executeScript("arguments[0].scrollIntoView({behavior: 'instant', block: 'center'});", element);
+    }
+
+    /**
+     * Waits for an element to be visible and scrolls it into the viewport.
+     */
+    public void scrollToElement(WebElement element) {
+        wait.until(ExpectedConditions.visibilityOf(element));
+        scrollIntoView(element);
+    }
+
+    /**
+     * Executes an action/assertion, retrying automatically if a DOM re-render causes a StaleElementReferenceException.
+     */
+    public void waitIgnoringStale(Runnable action) {
+        new WebDriverWait(driver, Duration.ofSeconds(10))
+                .ignoring(StaleElementReferenceException.class)
+                .until(d -> {
+                    action.run();
+                    return true;
+                });
     }
 
     /**
