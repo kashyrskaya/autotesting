@@ -7,6 +7,8 @@ import org.openqa.selenium.support.PageFactory;
 
 public class ReservationPageFactory extends BaseFactoryPage<ReservationPageFactory> {
 
+    public static final String URL = "https://automationintesting.online/reservation/";
+
     @FindBy(xpath = "//h2[contains(text(),'Room Description')]/following-sibling::p")
     private WebElement roomDescriptionParagraph;
 
@@ -18,9 +20,8 @@ public class ReservationPageFactory extends BaseFactoryPage<ReservationPageFacto
         PageFactory.initElements(driver, this);
     }
 
-    //TO-DO: move out reservation page URL to a constant
     public boolean isUrlValid() {
-        return waitForUrlContains("/reservation/");
+        return waitForUrlContains(URL);
     }
 
     public boolean isRoomDescriptionDisplayed() {

@@ -4,9 +4,6 @@ import com.autotesting.model.RoomCardDetails;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 
-/**
- * Component object representing a single room card in the 'Our Rooms' section.
- */
 public class RoomCardComponent {
 
     private static final By IMAGE = By.cssSelector("img.card-img-top");
