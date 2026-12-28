@@ -18,6 +18,8 @@ public class WebDriverFactory {
 
     private static final Duration DEFAULT_IMPLICIT_WAIT = Duration.ofSeconds(10);
     private static final Duration DEFAULT_PAGE_LOAD_TIMEOUT = Duration.ofSeconds(30);
+    private static final int DEFAULT_WINDOW_WIDTH = 1920;
+    private static final int DEFAULT_WINDOW_HEIGHT = 1080;
 
     /**
      * Creates a WebDriver instance based on browser name.
@@ -53,7 +55,6 @@ public class WebDriverFactory {
                 chromeOptions.addArguments("--remote-allow-origins=*");
                 chromeOptions.addArguments("--no-sandbox");
                 chromeOptions.addArguments("--disable-dev-shm-usage");
-                chromeOptions.addArguments("--window-size=1920,1080");
                 driver = new ChromeDriver(chromeOptions);
                 break;
         }
@@ -61,7 +62,7 @@ public class WebDriverFactory {
         driver.manage().timeouts().implicitlyWait(DEFAULT_IMPLICIT_WAIT);
         driver.manage().timeouts().pageLoadTimeout(DEFAULT_PAGE_LOAD_TIMEOUT);
         if (headless) {
-            driver.manage().window().setSize(new Dimension(1920, 1080));
+            driver.manage().window().setSize(getHeadlessWindowSize());
         } else {
             driver.manage().window().maximize();
         }
@@ -74,5 +75,24 @@ public class WebDriverFactory {
         String browser = System.getProperty("browser", "chrome");
         boolean headless = Boolean.parseBoolean(System.getProperty("headless", "false"));
         return createDriver(browser, headless);
+    }
+
+    private static Dimension getHeadlessWindowSize() {
+        int width = parseDimension("windowWidth", DEFAULT_WINDOW_WIDTH);
+        int height = parseDimension("windowHeight", DEFAULT_WINDOW_HEIGHT);
+        return new Dimension(width, height);
+    }
+
+    private static int parseDimension(String propertyName, int defaultValue) {
+        String value = System.getProperty(propertyName);
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+        try {
+            int parsed = Integer.parseInt(value.trim());
+            return parsed > 0 ? parsed : defaultValue;
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 }

@@ -9,14 +9,30 @@ import org.openqa.selenium.interactions.Actions;
 
 import java.time.Duration;
 
-public abstract class BasePage {
+public abstract class BasePage<T extends BasePage<T>> {
 
     protected final WebDriver driver;
     protected final WebDriverWait wait;
+    private final String url;
 
-    public BasePage(WebDriver driver) {
+    public BasePage(WebDriver driver, String url) {
         this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        this.url = url;
+    }
+
+    @SuppressWarnings("unchecked")
+    public T navigateTo() {
+        driver.get(url);
+        return (T) this;
+    }
+
+    public String getUrl() {
+        return url;
+    }
+
+    public String getCurrentUrl() {
+        return driver.getCurrentUrl();
     }
 
     protected WebElement find(By locator) {
