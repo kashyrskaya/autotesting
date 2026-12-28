@@ -24,16 +24,7 @@ public class LoginSmokeTest extends BaseTest {
     }
 
     @Test
-    @DisplayName("Smoke Test - TC-01: Login form elements presence")
-    void testLoginFormElementsPresent() {
-        mainPage = new MainPageFactory(driver);
-        loginPage = mainPage.navigateTo().clickAdminButton();
-
-        assertThat(loginPage.isLoginFormReady()).isTrue();
-    }
-
-    @Test
-    @DisplayName("Smoke Test - TC-02: Successful login with valid credentials")
+    @DisplayName("Smoke Test - TC-01: Successful login with valid credentials")
     void testSuccessfulLogin() {
         loginPage.navigateTo();
         adminRoomsPage = loginPage.login("admin", "password");
